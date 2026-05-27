@@ -33,6 +33,7 @@ import com.ksp.screentimereducer.presentation.focus.FocusScreen
 import com.ksp.screentimereducer.presentation.limits.LimitsScreen
 import com.ksp.screentimereducer.presentation.navigation.Routes
 import com.ksp.screentimereducer.presentation.settings.SettingsScreen
+import com.ksp.screentimereducer.presentation.subscription.SubscriptionScreen
 
 private data class NavItem(
     val route: String,
@@ -97,7 +98,15 @@ fun MainShell() {
             composable(Routes.FOCUS) { FocusScreen() }
             composable(Routes.LIMITS) { LimitsScreen() }
             composable(Routes.CHALLENGES) { ChallengesScreen() }
-            composable(Routes.SETTINGS) { SettingsScreen() }
+            composable(Routes.SETTINGS) {
+                SettingsScreen(onUpgrade = { navController.navigate(Routes.SUBSCRIPTION) })
+            }
+            composable(Routes.SUBSCRIPTION) {
+                SubscriptionScreen(
+                    mandatory = false,
+                    onDismiss = { navController.popBackStack() },
+                )
+            }
         }
     }
 }

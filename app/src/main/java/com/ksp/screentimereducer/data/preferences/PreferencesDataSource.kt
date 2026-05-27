@@ -28,6 +28,7 @@ class PreferencesDataSource @Inject constructor(
         val FOCUS_STREAK = intPreferencesKey("focus_streak")
         val XP = intPreferencesKey("total_xp")
         val LAST_FOCUS_DATE = longPreferencesKey("last_focus_date")
+        val TRIAL_START = longPreferencesKey("trial_start_millis")
     }
 
     val flow: Flow<UserPreferences> = context.dataStore.data.map { p ->
@@ -41,7 +42,17 @@ class PreferencesDataSource @Inject constructor(
             focusStreak = p[Keys.FOCUS_STREAK] ?: 0,
             totalXp = p[Keys.XP] ?: 0,
             lastFocusCompletedDate = p[Keys.LAST_FOCUS_DATE] ?: 0L,
+            trialStartMillis = p[Keys.TRIAL_START] ?: 0L,
         )
+    }
+
+    /** Stamps the trial start time once; subsequent calls are no-ops. */
+    suspend fun ensureTrialStarted(now: Long) {
+        context.dataStore.edit { p ->
+            if (p[Keys.TRIAL_START] == null || p[Keys.TRIAL_START] == 0L) {
+                p[Keys.TRIAL_START] = now
+            }
+        }
     }
 
     suspend fun setOnboardingComplete(value: Boolean) =

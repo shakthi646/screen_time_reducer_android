@@ -16,7 +16,7 @@ val revenueCatApiKey: String = run {
     if (f.exists()) f.inputStream().use { props.load(it) }
     props.getProperty("revenuecat.api.key")
         ?: System.getenv("REVENUECAT_API_KEY")
-        ?: ""
+        ?: "goog_CYQCufRhZNHjAyqWOVKWUTdrodM"
 }
 
 android {
@@ -27,8 +27,8 @@ android {
         applicationId = "com.ksp.screentimereducer"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = 3
+        versionName = "1.0.2"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables { useSupportLibrary = true }

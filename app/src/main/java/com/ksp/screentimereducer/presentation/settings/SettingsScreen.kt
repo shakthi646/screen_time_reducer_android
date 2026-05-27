@@ -1,6 +1,5 @@
 package com.ksp.screentimereducer.presentation.settings
 
-import android.content.Intent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -25,18 +24,20 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.ksp.screentimereducer.data.preferences.ThemeMode
+import com.ksp.screentimereducer.presentation.components.GradientCard
+import com.ksp.screentimereducer.ui.theme.AppGradients
+import com.ksp.screentimereducer.ui.theme.SoftPurpleLight
 
 @Composable
-fun SettingsScreen() {
+fun SettingsScreen(onUpgrade: () -> Unit = {}) {
     val vm: SettingsViewModel = hiltViewModel()
     val state by vm.state.collectAsStateWithLifecycle()
-    val context = LocalContext.current
+    val isPro by vm.isPro.collectAsStateWithLifecycle()
 
     Box(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         LazyColumn(
@@ -51,29 +52,8 @@ fun SettingsScreen() {
                     color = MaterialTheme.colorScheme.onBackground,
                 )
             }
-            item {
-                SettingsSection(title = "Appearance") {
-                    Text("Theme", style = MaterialTheme.typography.titleSmall)
-                    Spacer(Modifier.height(8.dp))
-                    val themes = ThemeMode.values()
-                    SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-                        themes.forEachIndexed { i, mode ->
-                            SegmentedButton(
-                                selected = state.themeMode == mode,
-                                onClick = { vm.setTheme(mode) },
-                                shape = SegmentedButtonDefaults.itemShape(index = i, count = themes.size),
-                            ) {
-                                Text(mode.name.lowercase().replaceFirstChar { it.uppercase() })
-                            }
-                        }
-                    }
-                    Spacer(Modifier.height(12.dp))
-                    ToggleRow(
-                        label = "Use dynamic colors (Android 12+)",
-                        checked = state.dynamicColors,
-                        onCheckedChange = vm::setDynamic,
-                    )
-                }
+            if (!isPro) {
+                item { UpgradeCard(onClick = onUpgrade) }
             }
             item {
                 SettingsSection(title = "Notifications") {
@@ -104,17 +84,40 @@ fun SettingsScreen() {
             }
             item {
                 SettingsSection(title = "Account") {
-                    LinkRow(label = "Manage subscription") {
-                        com.ksp.screentimereducer.subscription.SubscriptionLauncher.open(context)
-                    }
-                    LinkRow(label = "Export stats") { /* hooked up via WorkManager export */ }
-                    LinkRow(label = "Backup & restore") { /* room export path */ }
-                    LinkRow(label = "Privacy policy") {
-                        val intent = Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://example.com/privacy"))
-                        context.startActivity(intent)
-                    }
+                    LinkRow(label = "Manage subscription", onClick = onUpgrade)
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun UpgradeCard(onClick: () -> Unit) {
+    GradientCard(
+        brush = AppGradients.Hero,
+        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
+        contentPadding = 20.dp,
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    "Upgrade to Premium",
+                    color = Color.White,
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold,
+                )
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    "Unlock unlimited focus, analytics & more",
+                    color = SoftPurpleLight,
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+            }
+            Text(
+                "›",
+                color = Color.White,
+                style = MaterialTheme.typography.headlineMedium,
+            )
         }
     }
 }

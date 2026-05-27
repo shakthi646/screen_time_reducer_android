@@ -48,13 +48,6 @@
             </intent-filter>
         </activity>
 
-        <!-- RevenueCat paywall -->
-        <activity
-            android:name=".subscription.PaywallActivity"
-            android:exported="false"
-            android:label="@string/app_name"
-            android:theme="@style/Theme.ScreenTimeReducer" />
-
         <!-- Transparent activity that renders the App Delay overlay screen -->
         <activity
             android:name=".presentation.delay.DelayOverlayActivity"

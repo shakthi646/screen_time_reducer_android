@@ -13,4 +13,5 @@ interface PreferencesRepository {
     suspend fun setDynamicColors(enabled: Boolean)
     suspend fun addXp(amount: Int)
     suspend fun recordFocusCompleted(streak: Int)
+    suspend fun ensureTrialStarted()
 }

@@ -1,7 +1,12 @@
 package com.ksp.screentimereducer.presentation
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
@@ -12,6 +17,9 @@ import com.ksp.screentimereducer.presentation.main.MainShell
 import com.ksp.screentimereducer.presentation.navigation.Routes
 import com.ksp.screentimereducer.presentation.onboarding.OnboardingScreen
 import com.ksp.screentimereducer.presentation.onboarding.OnboardingViewModel
+import com.ksp.screentimereducer.presentation.subscription.AccessState
+import com.ksp.screentimereducer.presentation.subscription.AccessViewModel
+import com.ksp.screentimereducer.presentation.subscription.SubscriptionScreen
 
 @Composable
 fun RootNavigator() {
@@ -43,6 +51,26 @@ fun RootNavigator() {
                 }
             )
         }
-        composable(Routes.ROOT) { MainShell() }
+        composable(Routes.ROOT) { AccessGate() }
+    }
+}
+
+/**
+ * Gates the main app behind the trial / subscription check. When the free trial
+ * has ended and there is no active subscription, the mandatory paywall is shown
+ * in place of the app. A successful purchase flips access and reveals the shell.
+ */
+@Composable
+private fun AccessGate() {
+    val accessViewModel: AccessViewModel = hiltViewModel()
+    val access by accessViewModel.access.collectAsStateWithLifecycle()
+
+    when (access) {
+        AccessState.LOADING -> Box(
+            modifier = Modifier.fillMaxSize(),
+            contentAlignment = Alignment.Center,
+        ) { CircularProgressIndicator() }
+        AccessState.BLOCKED -> SubscriptionScreen(mandatory = true, onDismiss = {})
+        AccessState.GRANTED -> MainShell()
     }
 }

@@ -21,4 +21,6 @@ class PreferencesRepositoryImpl @Inject constructor(
     override suspend fun addXp(amount: Int) = source.addXp(amount)
     override suspend fun recordFocusCompleted(streak: Int) =
         source.recordFocusCompleted(System.currentTimeMillis(), streak)
+    override suspend fun ensureTrialStarted() =
+        source.ensureTrialStarted(System.currentTimeMillis())
 }

@@ -13,6 +13,8 @@ data class UserPreferences(
     val focusStreak: Int = 0,
     val totalXp: Int = 0,
     val lastFocusCompletedDate: Long = 0L,
+    /** Epoch millis when the free trial began (0 = not started yet). */
+    val trialStartMillis: Long = 0L,
 )
 
 enum class ThemeMode { LIGHT, DARK, SYSTEM }
