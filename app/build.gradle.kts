@@ -20,15 +20,15 @@ val revenueCatApiKey: String = run {
 }
 
 android {
-    namespace = "com.ksp.screentimereducer"
+    namespace = "com.ksp.screentime"
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "com.ksp.screentimereducer"
+        applicationId = "com.ksp.screentime"
         minSdk = 26
         targetSdk = 35
-        versionCode = 3
-        versionName = "1.0.2"
+        versionCode = 1
+        versionName = "1.0.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables { useSupportLibrary = true }

@@ -1,9 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+    NOTE: android:isAccessibilityTool is deliberately NOT set here.
+
+    Play rejected v3 under the Accessibility API policy: the flag may only be
+    used by services whose use-cases specifically target users with
+    disabilities, which App Delay / Focus Mode do not. Do not re-add it.
+
+    canRetrieveWindowContent stays false — we only need the package name of
+    the foreground window, never its contents. That is also what the in-app
+    prominent disclosure (AccessibilityDisclosureDialog) promises the user.
+-->
 <accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
     android:accessibilityEventTypes="typeWindowStateChanged"
     android:accessibilityFeedbackType="feedbackGeneric"
     android:notificationTimeout="100"
     android:canRetrieveWindowContent="false"
-    android:isAccessibilityTool="true"
     android:description="@string/accessibility_service_description"
     android:summary="@string/accessibility_service_label" />

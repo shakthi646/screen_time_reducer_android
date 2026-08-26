@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Screen Time Reducer</string>
+    <string name="app_name">StayFree-Screen Time Reducer</string>
     <string name="accessibility_service_label">Screen Time Reducer — App Delay</string>
     <string name="accessibility_service_description">Detects when a watched app is opened and shows a brief mindful pause before launching it. Used only for the App Delay and Focus Mode features. No data leaves your device.</string>
 
@@ -99,4 +99,21 @@
     <string name="accessibility_required_title">Accessibility access is off</string>
     <string name="accessibility_required_body">Without it, app pauses and limits cannot block any apps. Android sometimes turns this off automatically.</string>
     <string name="accessibility_required_action">Turn on</string>
+
+    <!-- Prominent disclosure shown before sending the user to Accessibility settings.
+         Required by the Play Accessibility API policy: it must appear in normal
+         app usage, state what is accessed and why, and need an affirmative tap. -->
+    <string name="accessibility_disclosure_title">Before you turn this on</string>
+    <string name="accessibility_disclosure_intro">App Delay, daily limits, and Focus Mode need Android\'s accessibility service to notice the moment you open an app.</string>
+    <string name="accessibility_disclosure_reads_title">What it reads</string>
+    <string name="accessibility_disclosure_reads_body">Only the package name of the app that just came to the foreground — for example “com.instagram.android”.</string>
+    <string name="accessibility_disclosure_never_title">What it never reads</string>
+    <string name="accessibility_disclosure_never_body">Screen contents, text you type, passwords, messages, photos, or anything inside your other apps. The service is configured without permission to read window content.</string>
+    <string name="accessibility_disclosure_use_title">How it is used</string>
+    <string name="accessibility_disclosure_use_body">Purely to decide whether to show your pause screen or block screen for that app. Nothing else.</string>
+    <string name="accessibility_disclosure_storage_title">Where it goes</string>
+    <string name="accessibility_disclosure_storage_body">Nowhere. This data stays on your device, is never uploaded to us or anyone else, and is never sold or used for advertising.</string>
+    <string name="accessibility_disclosure_revoke">You can turn this off at any time in Settings → Accessibility. App Delay and Focus Mode simply stop blocking apps.</string>
+    <string name="accessibility_disclosure_accept">I understand — continue</string>
+    <string name="accessibility_disclosure_decline">Not now</string>
 </resources>

@@ -23,7 +23,7 @@ Built with **Kotlin**, **Jetpack Compose**, **Material 3**, **MVVM + Clean Archi
 ## Project structure
 
 ```
-app/src/main/java/com/ksp/screentimereducer/
+app/src/main/java/com/ksp/screentime/
 ├── ScreenTimeApp.kt              # @HiltAndroidApp, RevenueCat init, notification channels
 ├── MainActivity.kt               # Splash + Compose host
 ├── core/                         # Cross-cutting helpers (time, permissions, notifications, workmanager)
