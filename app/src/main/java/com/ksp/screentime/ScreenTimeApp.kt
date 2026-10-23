@@ -6,11 +6,14 @@ import android.app.NotificationManager
 import android.content.Context
 import androidx.hilt.work.HiltWorkerFactory
 import androidx.work.Configuration
+import com.billingsdk.core.BillingSDK
+import com.billingsdk.model.PaywallCustomization
 import com.ksp.screentime.core.notification.NotificationChannels
 import com.ksp.screentime.core.work.WorkScheduler
-import com.revenuecat.purchases.LogLevel
-import com.revenuecat.purchases.Purchases
-import com.revenuecat.purchases.PurchasesConfiguration
+import com.ksp.screentime.ui.theme.DeepIndigoBright
+import com.ksp.screentime.ui.theme.InkBlack
+import com.ksp.screentime.ui.theme.MidnightBlueDeep
+import com.ksp.screentime.ui.theme.SoftPurple
 import dagger.hilt.android.HiltAndroidApp
 import javax.inject.Inject
 
@@ -19,7 +22,7 @@ import javax.inject.Inject
  *
  * - Bootstraps Hilt.
  * - Provides the WorkManager configuration so workers can use injected dependencies.
- * - Configures RevenueCat for subscriptions (key is read from BuildConfig at runtime — see README).
+ * - Initialises the in-house billing SDK (Google Play Billing) for subscriptions.
  * - Creates persistent notification channels.
  * - Schedules recurring background work (daily rollover, usage aggregation, etc.).
  */
@@ -36,9 +39,11 @@ class ScreenTimeApp : Application(), Configuration.Provider {
             .build()
 
     override fun onCreate() {
+        // Must run before super.onCreate() so the Hilt singletons created during
+        // component initialisation can resolve BillingSdkConfig from the holder.
+        setupBilling()
         super.onCreate()
         setupNotificationChannels()
-        setupRevenueCat()
         workScheduler.scheduleRecurringJobs()
     }
 
@@ -60,13 +65,36 @@ class ScreenTimeApp : Application(), Configuration.Provider {
         )
     }
 
-    private fun setupRevenueCat() {
-        // BuildConfig.REVENUECAT_API_KEY should be set via local.properties or environment variable.
-        // For local dev, an empty key disables purchases gracefully.
-        val key = BuildConfig.REVENUECAT_API_KEY.takeIf { it.isNotBlank() } ?: return
-        Purchases.logLevel = LogLevel.WARN
-        Purchases.configure(
-            PurchasesConfiguration.Builder(this, key).build()
+    /**
+     * Product ids come from [com.billingsdk.model.BillingSdkConfig.default] — the
+     * subscription product `premium_plan` and the one-time product `lifetime_premium`.
+     * The SDK discovers the base plans (monthly / yearly) under the subscription
+     * product dynamically, so adding a plan in Play Console needs no app change.
+     */
+    private fun setupBilling() {
+        BillingSDK.initialize(
+            context = this,
+            // Only used by optional host-side receipt verification; BillingClient
+            // itself does not need it.
+            publicKeyBase64 = "",
+            enableLogging = BuildConfig.DEBUG,
+            paywallCustomization = PaywallCustomization.Default.copy(
+                appName = getString(R.string.app_name),
+                premiumTitle = "Unlock Premium",
+                subtitle = "Build healthier screen habits with every feature unlocked.",
+                featureLines = listOf(
+                    "Unlimited focus modes & sessions",
+                    "Detailed usage analytics & trends",
+                    "Custom challenges and streaks",
+                    "Home screen widgets",
+                    "All future premium features",
+                ),
+                gradientStart = MidnightBlueDeep,
+                gradientEnd = DeepIndigoBright,
+                accent = SoftPurple,
+                onAccent = InkBlack,
+                appIconResId = R.mipmap.ic_launcher,
+            ),
         )
     }
 }

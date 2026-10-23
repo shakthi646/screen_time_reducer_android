@@ -19,6 +19,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavDestination.Companion.hierarchy
@@ -26,6 +27,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.billingsdk.core.BillingSDK
 import com.ksp.screentime.R
 import com.ksp.screentime.presentation.challenges.ChallengesScreen
 import com.ksp.screentime.presentation.dashboard.DashboardScreen
@@ -33,7 +35,7 @@ import com.ksp.screentime.presentation.focus.FocusScreen
 import com.ksp.screentime.presentation.limits.LimitsScreen
 import com.ksp.screentime.presentation.navigation.Routes
 import com.ksp.screentime.presentation.settings.SettingsScreen
-import com.ksp.screentime.presentation.subscription.SubscriptionScreen
+import com.ksp.screentime.presentation.util.findActivity
 
 private data class NavItem(
     val route: String,
@@ -99,12 +101,11 @@ fun MainShell() {
             composable(Routes.LIMITS) { LimitsScreen() }
             composable(Routes.CHALLENGES) { ChallengesScreen() }
             composable(Routes.SETTINGS) {
-                SettingsScreen(onUpgrade = { navController.navigate(Routes.SUBSCRIPTION) })
-            }
-            composable(Routes.SUBSCRIPTION) {
-                SubscriptionScreen(
-                    mandatory = false,
-                    onDismiss = { navController.popBackStack() },
+                // The paywall is the SDK's own Activity, so upgrading from
+                // Settings leaves the nav graph rather than pushing a route.
+                val activity = LocalContext.current.findActivity()
+                SettingsScreen(
+                    onUpgrade = { activity?.let { BillingSDK.showPaywall(it) } },
                 )
             }
         }

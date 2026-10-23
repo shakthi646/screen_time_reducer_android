@@ -1,110 +1,45 @@
 package com.ksp.screentime.subscription
 
-import android.app.Activity
-import com.revenuecat.purchases.CustomerInfo
-import com.revenuecat.purchases.Offering
-import com.revenuecat.purchases.Package
-import com.revenuecat.purchases.PurchaseParams
-import com.revenuecat.purchases.Purchases
-import com.revenuecat.purchases.getCustomerInfoWith
-import com.revenuecat.purchases.getOfferingsWith
-import com.revenuecat.purchases.interfaces.UpdatedCustomerInfoListener
-import com.revenuecat.purchases.purchaseWith
-import com.revenuecat.purchases.restorePurchasesWith
-import kotlinx.coroutines.flow.MutableStateFlow
+import com.billingsdk.core.BillingSDK
+import com.billingsdk.domain.BillingRepository
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import javax.inject.Inject
 import javax.inject.Singleton
 
 /**
- * Thin wrapper around the RevenueCat SDK that exposes the user's "pro" status
- * as a [StateFlow] and offers purchase / restore helpers.
+ * App-facing seam over the billing SDK: exposes the user's "pro" status as a
+ * [StateFlow] so view models never talk to billing directly.
  *
- * Pro status is derived from active entitlements; any active entitlement grants
- * full access. [isPro] starts as `null` (unknown) until the first CustomerInfo
- * arrives, so callers can distinguish "still loading" from "definitely not pro".
+ * [isPro] starts as `null` (unknown) and stays there until Google Play has been
+ * queried at least once on this device, so callers can distinguish "still
+ * loading" from "definitely not pro" — the trial gate depends on that
+ * difference to avoid locking out a paying user on a cold, slow start.
  */
 @Singleton
-class SubscriptionManager @Inject constructor() {
+class SubscriptionManager @Inject constructor(
+    billing: BillingRepository,
+) {
 
-    private val _isPro = MutableStateFlow<Boolean?>(null)
-    val isPro: StateFlow<Boolean?> = _isPro.asStateFlow()
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
-    init {
-        if (Purchases.isConfigured) {
-            Purchases.sharedInstance.updatedCustomerInfoListener =
-                UpdatedCustomerInfoListener { info -> _isPro.value = info.isPro() }
-            refresh()
-        } else {
-            // Purchases never configured (no API key) — treat as not pro so the
-            // trial gate still works rather than hanging on "loading" forever.
-            _isPro.value = false
+    val isPro: StateFlow<Boolean?> = billing.observePremiumStatus()
+        .map { status ->
+            when {
+                status.isPremium -> true
+                // Cache default before the first successful Play sync — a stored
+                // `false` here means "never checked", not "not subscribed".
+                status.lastSyncedMillis == 0L -> null
+                else -> false
+            }
         }
-    }
+        .stateIn(scope, SharingStarted.Eagerly, null)
 
-    fun refresh() {
-        if (!Purchases.isConfigured) return
-        Purchases.sharedInstance.getCustomerInfoWith(
-            onError = { /* keep previous value */ },
-            onSuccess = { info -> _isPro.value = info.isPro() },
-        )
-    }
-
-    fun fetchCurrentOffering(
-        onResult: (Offering?) -> Unit,
-        onError: (String) -> Unit,
-    ) {
-        if (!Purchases.isConfigured) {
-            onError("Purchases are not available right now.")
-            return
-        }
-        Purchases.sharedInstance.getOfferingsWith(
-            onError = { onError(it.message) },
-            onSuccess = { offerings -> onResult(offerings.current) },
-        )
-    }
-
-    fun purchase(
-        activity: Activity,
-        pkg: Package,
-        onSuccess: () -> Unit,
-        onError: (String) -> Unit,
-        onCancelled: () -> Unit,
-    ) {
-        if (!Purchases.isConfigured) {
-            onError("Purchases are not available right now.")
-            return
-        }
-        Purchases.sharedInstance.purchaseWith(
-            PurchaseParams.Builder(activity, pkg).build(),
-            onError = { error, userCancelled ->
-                if (userCancelled) onCancelled() else onError(error.message)
-            },
-            onSuccess = { _, info ->
-                _isPro.value = info.isPro()
-                onSuccess()
-            },
-        )
-    }
-
-    fun restore(
-        onSuccess: (Boolean) -> Unit,
-        onError: (String) -> Unit,
-    ) {
-        if (!Purchases.isConfigured) {
-            onError("Purchases are not available right now.")
-            return
-        }
-        Purchases.sharedInstance.restorePurchasesWith(
-            onError = { onError(it.message) },
-            onSuccess = { info ->
-                val pro = info.isPro()
-                _isPro.value = pro
-                onSuccess(pro)
-            },
-        )
-    }
-
-    private fun CustomerInfo.isPro(): Boolean = entitlements.active.isNotEmpty()
+    /** Re-queries Google Play; silently skipped when the device is offline. */
+    fun refresh() = BillingSDK.refreshPremiumStatusIfOnline()
 }

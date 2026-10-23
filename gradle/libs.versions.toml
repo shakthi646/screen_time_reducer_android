@@ -1,7 +1,7 @@
 [versions]
-agp = "8.7.2"
-kotlin = "2.0.21"
-ksp = "2.0.21-1.0.27"
+agp = "8.13.2"
+kotlin = "2.2.20"
+ksp = "2.2.20-2.0.2"
 coreKtx = "1.13.1"
 junit = "4.13.2"
 junitVersion = "1.2.1"
@@ -10,16 +10,16 @@ lifecycle = "2.8.7"
 activityCompose = "1.9.3"
 composeBom = "2024.10.01"
 navigationCompose = "2.8.4"
-hilt = "2.52"
+hilt = "2.57.2"
 hiltNavigationCompose = "1.2.0"
 hiltWork = "1.2.0"
-room = "2.6.1"
+room = "2.8.1"
 datastore = "1.1.1"
 workManager = "2.10.0"
 coroutines = "1.9.0"
 accompanist = "0.36.0"
 coil = "2.7.0"
-revenuecat = "8.10.4"
+billing = "8.0.0"
 glance = "1.1.1"
 splashscreen = "1.0.1"
 material = "1.12.0"
@@ -65,8 +65,7 @@ accompanist-systemuicontroller = { group = "com.google.accompanist", name = "acc
 
 coil-compose = { group = "io.coil-kt", name = "coil-compose", version.ref = "coil" }
 
-revenuecat = { group = "com.revenuecat.purchases", name = "purchases", version.ref = "revenuecat" }
-revenuecat-ui = { group = "com.revenuecat.purchases", name = "purchases-ui", version.ref = "revenuecat" }
+billing = { group = "com.android.billingclient", name = "billing", version.ref = "billing" }
 
 glance-appwidget = { group = "androidx.glance", name = "glance-appwidget", version.ref = "glance" }
 glance-material3 = { group = "androidx.glance", name = "glance-material3", version.ref = "glance" }

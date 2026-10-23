@@ -9,7 +9,6 @@ object Routes {
     const val LIMITS = "limits"
     const val CHALLENGES = "challenges"
     const val SETTINGS = "settings"
-    const val SUBSCRIPTION = "subscription"
 
     const val APP_PICKER = "app_picker"
 }

@@ -1,5 +1,3 @@
-import java.util.Properties
-
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
@@ -8,32 +6,19 @@ plugins {
     alias(libs.plugins.hilt)
 }
 
-// RevenueCat key — supply via local.properties (`revenuecat.api.key=...`) or
-// the REVENUECAT_API_KEY env var. Falls back to empty (purchases disabled).
-val revenueCatApiKey: String = run {
-    val props = Properties()
-    val f = rootProject.file("local.properties")
-    if (f.exists()) f.inputStream().use { props.load(it) }
-    props.getProperty("revenuecat.api.key")
-        ?: System.getenv("REVENUECAT_API_KEY")
-        ?: "goog_CYQCufRhZNHjAyqWOVKWUTdrodM"
-}
-
 android {
     namespace = "com.ksp.screentime"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.ksp.screentime"
         minSdk = 26
-        targetSdk = 35
-        versionCode = 1
-        versionName = "1.0.0"
+        targetSdk = 36
+        versionCode = 5
+        versionName = "1.0.1"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables { useSupportLibrary = true }
-
-        buildConfigField("String", "REVENUECAT_API_KEY", "\"$revenueCatApiKey\"")
     }
 
     buildTypes {
@@ -79,6 +64,8 @@ android {
 }
 
 dependencies {
+
+    implementation(project(":billing-sdk"))
     // Core
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.splashscreen)
@@ -131,9 +118,8 @@ dependencies {
     // Coil
     implementation(libs.coil.compose)
 
-    // RevenueCat
-    implementation(libs.revenuecat)
-    implementation(libs.revenuecat.ui)
+    // Google Play Billing
+    implementation(libs.billing)
 
     // Glance widgets
     implementation(libs.glance.appwidget)

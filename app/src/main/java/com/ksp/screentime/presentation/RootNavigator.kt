@@ -19,7 +19,7 @@ import com.ksp.screentime.presentation.onboarding.OnboardingScreen
 import com.ksp.screentime.presentation.onboarding.OnboardingViewModel
 import com.ksp.screentime.presentation.subscription.AccessState
 import com.ksp.screentime.presentation.subscription.AccessViewModel
-import com.ksp.screentime.presentation.subscription.SubscriptionScreen
+import com.ksp.screentime.presentation.subscription.TrialEndedScreen
 
 @Composable
 fun RootNavigator() {
@@ -70,7 +70,7 @@ private fun AccessGate() {
             modifier = Modifier.fillMaxSize(),
             contentAlignment = Alignment.Center,
         ) { CircularProgressIndicator() }
-        AccessState.BLOCKED -> SubscriptionScreen(mandatory = true, onDismiss = {})
+        AccessState.BLOCKED -> TrialEndedScreen()
         AccessState.GRANTED -> MainShell()
     }
 }

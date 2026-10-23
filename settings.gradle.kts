@@ -25,3 +25,6 @@ dependencyResolutionManagement {
 
 rootProject.name = "Screen Time Reducer"
 include(":app")
+include(":billing-sdk")
+project(":billing-sdk").projectDir = file("/Users/sathya-6501/MyHome/Android/Workspace/billing_sdk_android/billing-sdk")
+
