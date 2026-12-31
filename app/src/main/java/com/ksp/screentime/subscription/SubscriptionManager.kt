@@ -1,7 +1,9 @@
 package com.ksp.screentime.subscription
 
+import android.util.Log
 import com.billingsdk.core.BillingSDK
 import com.billingsdk.domain.BillingRepository
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -23,7 +25,7 @@ import javax.inject.Singleton
  */
 @Singleton
 class SubscriptionManager @Inject constructor(
-    billing: BillingRepository,
+    private val billing: BillingRepository,
 ) {
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
@@ -42,4 +44,23 @@ class SubscriptionManager @Inject constructor(
 
     /** Re-queries Google Play; silently skipped when the device is offline. */
     fun refresh() = BillingSDK.refreshPremiumStatusIfOnline()
+
+    /**
+     * Asks Google Play even when Android has not validated the network, which some
+     * VPNs and restricted networks never pass. [refresh] skips those, and that would
+     * leave [isPro] unknown forever. A failed query keeps the cached status.
+     */
+    suspend fun checkNow() {
+        try {
+            billing.syncPremiumFromPlay()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.w(TAG, "Subscription check failed", e)
+        }
+    }
+
+    private companion object {
+        const val TAG = "SubscriptionManager"
+    }
 }

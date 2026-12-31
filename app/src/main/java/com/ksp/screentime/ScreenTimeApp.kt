@@ -81,7 +81,8 @@ class ScreenTimeApp : Application(), Configuration.Provider {
             paywallCustomization = PaywallCustomization.Default.copy(
                 appName = getString(R.string.app_name),
                 premiumTitle = "Unlock Premium",
-                subtitle = "Build healthier screen habits with every feature unlocked.",
+                subtitle = "Build healthier screen habits with every feature unlocked. " +
+                    "Subscriptions renew automatically until cancelled in Google Play.",
                 featureLines = listOf(
                     "Unlimited focus modes & sessions",
                     "Detailed usage analytics & trends",

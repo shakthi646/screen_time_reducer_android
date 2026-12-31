@@ -19,7 +19,8 @@ import com.ksp.screentime.presentation.onboarding.OnboardingScreen
 import com.ksp.screentime.presentation.onboarding.OnboardingViewModel
 import com.ksp.screentime.presentation.subscription.AccessState
 import com.ksp.screentime.presentation.subscription.AccessViewModel
-import com.ksp.screentime.presentation.subscription.TrialEndedScreen
+import com.ksp.screentime.presentation.subscription.ConnectionRequiredScreen
+import com.ksp.screentime.presentation.subscription.PaywallGateScreen
 
 @Composable
 fun RootNavigator() {
@@ -56,9 +57,9 @@ fun RootNavigator() {
 }
 
 /**
- * Gates the main app behind the trial / subscription check. When the free trial
- * has ended and there is no active subscription, the mandatory paywall is shown
- * in place of the app. A successful purchase flips access and reveals the shell.
+ * Gates the main app behind the subscription check. New installs without a plan, and
+ * existing users whose in-app trial has ended, see the mandatory paywall in place of
+ * the app. A successful purchase flips access and reveals the shell.
  */
 @Composable
 private fun AccessGate() {
@@ -70,7 +71,9 @@ private fun AccessGate() {
             modifier = Modifier.fillMaxSize(),
             contentAlignment = Alignment.Center,
         ) { CircularProgressIndicator() }
-        AccessState.BLOCKED -> TrialEndedScreen()
+        AccessState.SUBSCRIPTION_REQUIRED -> PaywallGateScreen(trialEnded = false)
+        AccessState.TRIAL_ENDED -> PaywallGateScreen(trialEnded = true)
+        AccessState.UNVERIFIED -> ConnectionRequiredScreen(onRetry = accessViewModel::retryCheck)
         AccessState.GRANTED -> MainShell()
     }
 }

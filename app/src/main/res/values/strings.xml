@@ -116,4 +116,12 @@
     <string name="accessibility_disclosure_revoke">You can turn this off at any time in Settings → Accessibility. App Delay and Focus Mode simply stop blocking apps.</string>
     <string name="accessibility_disclosure_accept">I understand — continue</string>
     <string name="accessibility_disclosure_decline">Not now</string>
+
+    <!-- Subscription gate -->
+    <string name="paywall_gate_new_install">Choose a plan to start building healthier screen habits.</string>
+    <string name="paywall_gate_trial_ended">Your free trial has ended. Subscribe to keep building healthier screen habits.</string>
+    <string name="paywall_gate_terms">Subscriptions renew automatically until you cancel in Google Play. If a plan includes a free trial, you are charged when the trial ends unless you cancel before then.</string>
+    <string name="access_check_failed_title">Can\'t check your subscription</string>
+    <string name="access_check_failed_body">Connect to the internet and make sure you\'re signed in to Google Play, then try again.</string>
+    <string name="access_check_retry">Try again</string>
 </resources>

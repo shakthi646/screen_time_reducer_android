@@ -29,6 +29,7 @@ class PreferencesDataSource @Inject constructor(
         val XP = intPreferencesKey("total_xp")
         val LAST_FOCUS_DATE = longPreferencesKey("last_focus_date")
         val TRIAL_START = longPreferencesKey("trial_start_millis")
+        val SUBSCRIPTION_REQUIRED = booleanPreferencesKey("subscription_required")
     }
 
     val flow: Flow<UserPreferences> = context.dataStore.data.map { p ->
@@ -43,20 +44,36 @@ class PreferencesDataSource @Inject constructor(
             totalXp = p[Keys.XP] ?: 0,
             lastFocusCompletedDate = p[Keys.LAST_FOCUS_DATE] ?: 0L,
             trialStartMillis = p[Keys.TRIAL_START] ?: 0L,
+            subscriptionRequired = p[Keys.SUBSCRIPTION_REQUIRED] ?: false,
         )
     }
 
-    /** Stamps the trial start time once; subsequent calls are no-ops. */
+    /**
+     * Stamps the in-app trial start time once; subsequent calls are no-ops. Installs
+     * that must subscribe up front have no in-app trial, so they are never stamped.
+     */
     suspend fun ensureTrialStarted(now: Long) {
         context.dataStore.edit { p ->
+            if (p[Keys.SUBSCRIPTION_REQUIRED] == true) return@edit
             if (p[Keys.TRIAL_START] == null || p[Keys.TRIAL_START] == 0L) {
                 p[Keys.TRIAL_START] = now
             }
         }
     }
 
-    suspend fun setOnboardingComplete(value: Boolean) =
-        context.dataStore.edit { it[Keys.ONBOARDING] = value }.let { Unit }
+    /**
+     * Completing onboarding for the first time also marks the install as requiring a
+     * subscription. Both are written in one edit so the access gate never sees a new
+     * install as onboarded but not yet marked, which would briefly open the app.
+     */
+    suspend fun setOnboardingComplete(value: Boolean) {
+        context.dataStore.edit { p ->
+            val firstCompletion = value && p[Keys.ONBOARDING] != true
+            val hasInAppTrial = (p[Keys.TRIAL_START] ?: 0L) != 0L
+            if (firstCompletion && !hasInAppTrial) p[Keys.SUBSCRIPTION_REQUIRED] = true
+            p[Keys.ONBOARDING] = value
+        }
+    }
 
     suspend fun setThemeMode(mode: ThemeMode) =
         context.dataStore.edit { it[Keys.THEME] = mode.name }.let { Unit }
